@@ -4,6 +4,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+### Added
+- Added standalone GitHub Actions workflows for Gitleaks secret scanning, Trivy dependency vulnerability scanning, and SonarQube Cloud analysis with a blocking quality gate.
+- Added unit tests for authentication and request logging middleware, and end-to-end tests for authorization on the update endpoints.
+
+### Changed
+- Raised the minimum Node.js version to 20 and pinned npm to 11.21.1.
+- Updated NestJS to 12.6.3 and Axios to 1.22.0, and refreshed development dependencies and transitive dependency overrides.
+- Updated CI to run linting, formatting checks, builds, and tests on Node.js 20, 22, 24, and 26 for pushes and pull requests targeting `devel` and `ENS`. CI installs from the lockfile with npm lifecycle scripts disabled.
+- Included end-to-end tests in the default Jest suite, switched JavaScript transformation to SWC, and moved coverage output to `reports/coverage`.
+- Extended linting and formatting checks to tests and configuration files, and configured ESLint to reject focused Jest tests.
+
+### Fixed
+- Restored update controller unit tests, isolated update service tests from the Git checkout and working directory, and fixed Jest resolution of absolute `src/` imports.
+
+
 ## [2.0.6] - 2026-12-01
 ### Fixed
 - Updated direct and transitive dependencies to resolve known npm security vulnerabilities.

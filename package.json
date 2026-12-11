@@ -5,6 +5,10 @@
   "author": "SOLTECSIS (https://soltecsis.com)",
   "private": false,
   "license": "AGPL-3.0-or-later",
+  "packageManager": "npm@11.21.1",
+  "engines": {
+    "node": ">=20"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/soltecsis/fwcloud-updater.git"
@@ -12,9 +16,9 @@
   "scripts": {
     "prebuild": "rm -rf dist",
     "build": "nest build",
-    "format": "prettier --check \"{src,app,lib,tests}/**/*.ts\"",
+    "format": "prettier --check \"{src,app,lib,test,config}/**/*.ts\"",
     "format:check": "npm run format",
-    "format:fix": "prettier --write \"{src,app,lib,tests}/**/*.ts\"",
+    "format:fix": "prettier --write \"{src,app,lib,test,config}/**/*.ts\"",
     "start": "npm run stop; npm run start:prod",
     "start:dev": "nest start",
     "start:watch": "nest start --watch",
@@ -22,54 +26,67 @@
     "start:prod": "node dist/src/main",
     "start:bg": "npm start &",
     "stop": "if [ -f \".pid\" ]; then PID=$(cat .pid); EXISTS=`ps axw | awk '{print $1}' | grep \"^${PID}$\"`; if [ \"$EXISTS\" ]; then kill $PID; fi; fi",
-    "lint": "eslint \"{src,app,lib,tests}/**/*.ts\"",
+    "lint": "eslint \"{src,app,lib,test,config}/**/*.ts\"",
     "lint:check": "npm run lint",
     "lint:fix": "npm run lint -- --fix",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
-    "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
+    "test:debug": "node --inspect-brk node_modules/jest/bin/jest.js --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "update": "npm run stop && git checkout -- package-lock.json && git pull && npm install && git checkout -- package-lock.json && npm run build",
     "update-cert": "bin/update-cert.sh updater",
     "fresh_build_start": "clear && rm -rf node_modules package-lock.json && npm i && npm run build && npm run start"
   },
   "dependencies": {
-    "@nestjs/common": "11.2.8",
-    "@nestjs/config": "4.0.4",
-    "@nestjs/core": "11.2.8",
-    "@nestjs/platform-express": "11.2.8",
+    "@nestjs/common": "12.6.3",
+    "@nestjs/config": "12.1.1",
+    "@nestjs/core": "12.6.3",
+    "@nestjs/platform-express": "12.6.3",
     "@types/cookie-parser": "1.4.10",
-    "axios": "1.21.0",
+    "axios": "1.22.0",
     "child-process-promise": "2.2.1",
     "cookie-parser": "1.4.7",
     "semver-compare": "1.0.0",
     "winston": "3.19.0"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "3.3.5",
+    "@eslint/eslintrc": "3.3.7",
     "@eslint/js": "10.0.1",
-    "@nestjs/cli": "11.0.24",
-    "@nestjs/testing": "11.2.8",
+    "@nestjs/cli": "12.0.15",
+    "@nestjs/testing": "12.6.3",
+    "@swc/core": "1.16.30",
+    "@swc/jest": "0.2.39",
     "@types/express": "5.0.6",
     "@types/jest": "30.0.0",
-    "@types/node": "25.6.0",
-    "@typescript-eslint/eslint-plugin": "8.58.1",
-    "@typescript-eslint/parser": "8.58.1",
-    "eslint": "10.2.0",
-    "eslint-config-prettier": "10.1.8",
-    "eslint-plugin-prettier": "5.5.5",
-    "globals": "17.4.0",
+    "@types/node": "26.6.11",
+    "@typescript-eslint/eslint-plugin": "8.75.0",
+    "@typescript-eslint/parser": "8.75.0",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.2.0",
+    "eslint-plugin-jest": "29.17.4",
+    "eslint-plugin-prettier": "5.5.7",
+    "globals": "17.15.0",
     "jest": "30.5.2",
-    "prettier": "3.8.2",
-    "ts-jest": "29.4.9",
-    "typescript": "6.0.2"
+    "prettier": "3.10.2",
+    "ts-jest": "29.4.15",
+    "typescript": "6.0.3"
   },
   "overrides": {
-    "cross-spawn": "7.1.0",
-    "glob": "14.0.6",
-    "minimatch": "11.0.5",
-    "multer": "2.5.0"
+    "body-parser": "2.4.0",
+    "brace-expansion": "5.1.4",
+    "cross-spawn": "7.1.2",
+    "deepmerge": "4.3.1",
+    "fast-uri": "4.2.4",
+    "follow-redirects": "1.16.3",
+    "glob":  "15.0.3",
+    "handlebars": "4.7.10",
+    "js-yaml": "5.6.0",
+    "lodash": "4.18.1",
+    "minimatch": "11.0.12",
+    "multer": "2.5.0",
+    "proxy-addr": "2.0.8",
+    "qs": "6.17.2"
   },
   "jest": {
     "moduleFileExtensions": [
@@ -77,15 +94,33 @@
       "json",
       "ts"
     ],
-    "rootDir": "src",
-    "testRegex": ".*\\.spec\\.ts$",
+    "rootDir": ".",
+    "roots": [
+      "<rootDir>/src",
+      "<rootDir>/config",
+      "<rootDir>/test"
+    ],
+    "testRegex": ".*\\.(e2e-)?spec\\.ts$",
+    "moduleNameMapper": {
+      "^src/(.*)$": "<rootDir>/src/$1"
+    },
+    "modulePathIgnorePatterns": [
+      "<rootDir>/test/DATA/"
+    ],
+    "transformIgnorePatterns": [
+      "/node_modules/(?!@nestjs/(?:common|config|core|platform-express|testing)/)"
+    ],
     "transform": {
-      "^.+\\.(t|j)s$": "ts-jest"
+      "^.+\\.ts$": "ts-jest",
+      "^.+\\.js$": "@swc/jest"
     },
     "collectCoverageFrom": [
-      "**/*.(t|j)s"
+      "src/**/*.{ts,js}",
+      "config/**/*.ts",
+      "!**/*.d.ts",
+      "!**/*.{spec,test}.{ts,js}"
     ],
-    "coverageDirectory": "../coverage",
+    "coverageDirectory": "reports/coverage",
     "testEnvironment": "node"
   }
 }
