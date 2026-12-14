@@ -1,6 +1,10 @@
 name: FWCloud-Updater CI
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [devel]
+  pull_request:
+    branches: [devel]
 
 jobs:
   test:
@@ -9,7 +13,7 @@ jobs:
 
     strategy:
       matrix:
-        node-version: ['18', '20', '22']
+        node-version: ['20', '22', '24', '26']
 
     steps:
     - uses: actions/checkout@v4
@@ -30,16 +34,20 @@ jobs:
           ${{ runner.os }}-build-${{ env.cache-name }}-
           ${{ runner.os }}-build-
           ${{ runner.os }}-
+            
     - name: Install dependencies
-      run: npm install
+      run: npm ci --ignore-scripts
+
     - name: Run ESLint
-      if: matrix.node-version == '18' || matrix.node-version == '20'
       run: npm run lint:check
-    - name: Run Prettier
+    - 
+      name: Run Prettier
       run: npm run format:check
-    - name: Build FWCloud-Updater
+    - 
+      name: Build FWCloud-Updater
       run: npm run build
-    - name: Run tests
+    - 
+      name: Run tests
       run: npm run test
       env:
         CI: true
